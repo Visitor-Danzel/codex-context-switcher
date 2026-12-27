@@ -1,6 +1,16 @@
-# 2.3.0 / 14 catalog-mode acceptance scope
+# Catalog mode acceptance scope
 
 [中文](ACCEPTANCE.md) | English
+
+## 2.3.1 (build 15) compatibility verification
+
+The public source built independently on arm64 macOS 27.3.1 with desktop build 26.1218.51550 (48034) and bundled CLI `0.180.0-alpha.5.1`. All 89 Python tests, 14 runtime checks, 7 isolation checks, and 65 AppKit checks passed. The app passed strict signature verification.
+
+- The official CLI loaded five complete catalogs in isolation. The tested selections were GPT‑6.3 Astra, GPT‑6.2 Sol, GPT‑6.2 Astra, and GPT‑6.1 Sol individually, plus GPT‑6.3 Astra and GPT‑6.2 Sol together. All 15 entries matched field for field apart from the selected models' context window values.
+- Separate processes read back each saved selection. Defaults restored the original configuration bytes and Undo restored the previous configuration. A fixture generated from the `0.167.0-alpha.3.2` bundled catalog preserved the previous selection during migration and saved it against the updated catalog.
+- This release was verified through offline catalog loading and isolated configuration operations. Check the native desktop context indicator and model picker after restarting to see actual chat capacity and account availability.
+
+## 2.3.0 (build 14) historical desktop acceptance
 
 **2026-10-28: this real-save, restart, and selected-model adoption round passed.** The user explicitly accepted catalog mode and restart/new-chat application. The catalog replaces native online discovery; an unaffected native list is not promised.
 
