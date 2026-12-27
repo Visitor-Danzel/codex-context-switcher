@@ -94,12 +94,9 @@ def native_hash(path):
         if fd>=0:os.close(fd)
 
 
-def sources(paths):
-    official=read_snapshot(paths.official);record=read_snapshot(paths.record)
-    data=json_data(official['raw']); declaration=json_data(record['raw'])
-    if type(data) is not dict or type(declaration) is not dict or digest(official['raw'])!=declaration.get('catalog_sha256'):
-        raise Refused('catalog_source_changed')
-    rows=data.get('models')
+def catalog_models(data):
+    """Validate the model entries both when building and before using a catalog."""
+    rows=data.get('models') if type(data) is dict else None
     if type(rows) is not list or not 0<len(rows)<=100:raise Refused('unknown_models')
     seen=set()
     for row in rows:
@@ -109,6 +106,15 @@ def sources(paths):
             raise Refused('ambiguous_model')
         seen.add(slug)
         if not valid_window(normal) or not valid_window(maximum) or normal>maximum:raise Refused('unknown_model_maximum')
+    return rows
+
+
+def sources(paths):
+    official=read_snapshot(paths.official);record=read_snapshot(paths.record)
+    data=json_data(official['raw']); declaration=json_data(record['raw'])
+    if type(data) is not dict or type(declaration) is not dict or digest(official['raw'])!=declaration.get('catalog_sha256'):
+        raise Refused('catalog_source_changed')
+    catalog_models(data)
     fingerprints={'official':public_snapshot(official),'record':public_snapshot(record)}
     compatible=False
     try:
