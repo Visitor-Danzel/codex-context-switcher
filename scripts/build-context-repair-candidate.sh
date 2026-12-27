@@ -17,9 +17,11 @@ cli=pathlib.Path('/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCL
 PY
 "$stage/CodexContextSwitcher" --emit-catalog > "$stage/current-models.json"
 "$stage/CodexContextSwitcher" --client-version > "$stage/client-version.txt"
-python3 - "$project_root" "$stage" <<'PY'
+python3 -I -B - "$project_root" "$stage" <<'PY'
 import hashlib,json,pathlib,plistlib,shutil,sys
 project,stage=map(pathlib.Path,sys.argv[1:])
+sys.path.insert(0,str(project/'Sources'))
+from ModelContextSettings.settings import Refused, catalog_models
 cli=pathlib.Path('/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex')
 metadata=json.loads(pathlib.Path('/Applications/ChatGPT.app/Contents/Resources/codex-cli/codex-package.json').read_text())
 version=(stage/'client-version.txt').read_text().strip()
@@ -27,8 +29,11 @@ if version!=metadata['version']:raise SystemExit('CLI package version mismatch')
 native_hash=hashlib.sha256(cli.read_bytes()).hexdigest()
 if native_hash!=(stage/'native-before.sha256').read_text():raise SystemExit('CLI changed during catalog probe; candidate preserved')
 catalog=stage/'current-models.json';data=json.loads(catalog.read_text())
-if len({m['slug'] for m in data['models']})!=len(data['models']):raise SystemExit('duplicate models')
-record={'cli_version':version,'native_sha256':native_hash,'catalog_sha256':hashlib.sha256(catalog.read_bytes()).hexdigest(),'model_count':len(data['models']),'real_switch_completed':False}
+try:
+ rows=catalog_models(data)
+except Refused as error:
+ raise SystemExit(f'Cannot build with this Codex catalog ({error}); existing app kept.') from None
+record={'cli_version':version,'native_sha256':native_hash,'catalog_sha256':hashlib.sha256(catalog.read_bytes()).hexdigest(),'model_count':len(rows),'real_switch_completed':False}
 history=json.loads((project/'Sources/ModelContextSettings/catalog_history.json').read_text())
 if history.get('schema')!=1 or type(history.get('catalogs')) is not list:raise SystemExit('Invalid catalog history')
 record['catalog_history']=history['catalogs']
@@ -41,7 +46,7 @@ for package,names in {'ContextSettings':['__init__.py','config_file.py','attribu
 (res/'catalog-record.json').write_text(json.dumps(record,indent=2)+'\n')
 shutil.copy2(project/'AppIcon.icns',res/'AppIcon.icns')
 shutil.copy2(project/'LICENSE',res/'LICENSE')
-plist={'CFBundleExecutable':'CodexContextSwitcher','CFBundleIdentifier':'com.brucestudio.codex-context-switcher.repair-candidate','CFBundleName':'Codex Context Switcher','CFBundlePackageType':'APPL','CFBundleShortVersionString':'2.3.0','CFBundleVersion':'14','LSUIElement':False,'NSHighResolutionCapable':True,'LSMinimumSystemVersion':'13.0'}
+plist={'CFBundleExecutable':'CodexContextSwitcher','CFBundleIdentifier':'com.brucestudio.codex-context-switcher.repair-candidate','CFBundleName':'Codex Context Switcher','CFBundlePackageType':'APPL','CFBundleShortVersionString':'2.3.1','CFBundleVersion':'15','LSUIElement':False,'NSHighResolutionCapable':True,'LSMinimumSystemVersion':'13.0'}
 plist['CFBundleIconFile']='AppIcon.icns'
 (app/'Contents/Info.plist').write_bytes(plistlib.dumps(plist))
 source_paths=[project/'Sources/CodexContextSwitcherApp'/name for name in ['main.m','RepairCandidate.h','MaximumContext.h','MaximumLanguage.h','ContextRepairSession.h','ContextRepairSession.m','legacy_context_readout.py']]
