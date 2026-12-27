@@ -29,15 +29,23 @@ class PackagedSwitchTests(unittest.TestCase):
   self.assertEqual([m['slug'] for m in status['models']],[m['slug'] for m in source['models']])
   self.apply(self.preview('save',['gpt-6-astra']))
   first=self.config.read_bytes();path=Path(tomllib.loads(first.decode())['model_catalog_json'])
-  actual=json.loads(path.read_text());source=json.loads((APP/'Contents/Resources/current-models.json').read_text())
-  expected=json.loads(json.dumps(source));next(m for m in expected['models'] if m['slug']=='gpt-6-astra')['context_window']=872000
-  self.assertEqual(actual,expected)
+  actual=json.loads(path.read_text())
+  self.assertEqual(actual,self.expected_catalog(source,'gpt-6-astra'))
   self.assertEqual(self.call({'operation':'inspect'})['result']['selected'],['gpt-6-astra'])
   self.apply(self.preview('save',['gpt-6.1-sol']))
   self.assertEqual(self.call({'operation':'inspect'})['result']['selected'],['gpt-6.1-sol'])
+  sol_path=Path(tomllib.loads(self.config.read_text())['model_catalog_json'])
+  self.assertEqual(json.loads(sol_path.read_text()),self.expected_catalog(source,'gpt-6.1-sol'))
   self.apply(self.preview('undo',[]));self.assertEqual(self.config.read_bytes(),first)
   self.apply(self.preview('defaults',[]));self.assertEqual(self.config.read_bytes(),self.original)
   self.apply(self.preview('undo',[]));self.assertEqual(self.config.read_bytes(),first)
+ @staticmethod
+ def expected_catalog(source,selected):
+  expected=json.loads(json.dumps(source))
+  for model in expected['models']:
+   if model['slug']==selected:
+    model['context_window']=model['max_context_window']
+  return expected
  def test_external_changes_preserved_in_packaged_pipeline(self):
   preview=self.preview('save',['gpt-6-astra']);external=self.original+b'# external\n';self.config.write_bytes(external)
   reply=self.apply(preview,False);self.assertIn(reply['error'],['preview_changed','source_changed']);self.assertEqual(self.config.read_bytes(),external)
