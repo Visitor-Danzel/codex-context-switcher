@@ -2,6 +2,8 @@
 
 中文 | [English](README.en.md)
 
+**v2.3.1** · [下载 macOS 应用（Apple 芯片）](https://github.com/Visitor-Danzel/codex-context-switcher/releases/download/v2.3.1/codex-context-switcher-2.3.1-macos-arm64.zip) · [下载源码 ZIP](https://github.com/Visitor-Danzel/codex-context-switcher/releases/download/v2.3.1/codex-context-switcher-2.3.1-source.zip) · [快速使用说明（发布页）](https://github.com/Visitor-Danzel/codex-context-switcher/releases/tag/v2.3.1)
+
 **给每个 Codex 模型单独选择默认或最大上下文。** 例如，只把 GPT‑6.2 Sol 调到最大，让 GPT‑6.3 Astra 继续使用随附默认值。用同一个窗口组合这些选择，重开 Codex 后，新聊天按所选模型使用对应的容量。
 
 **2.3.1 · macOS · 中文 / English**

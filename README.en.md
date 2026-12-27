@@ -2,6 +2,8 @@
 
 [中文](README.md) | English
 
+**v2.3.1** · [Download macOS app (Apple silicon)](https://github.com/Visitor-Danzel/codex-context-switcher/releases/download/v2.3.1/codex-context-switcher-2.3.1-macos-arm64.zip) · [Download source ZIP](https://github.com/Visitor-Danzel/codex-context-switcher/releases/download/v2.3.1/codex-context-switcher-2.3.1-source.zip) · [Quick setup (release notes)](https://github.com/Visitor-Danzel/codex-context-switcher/releases/tag/v2.3.1)
+
 **Choose default or maximum context independently for each Codex model.** For example, give GPT‑6.2 Sol its maximum window and keep GPT‑6.3 Astra at its bundled default. Save both choices in one window, reopen Codex, and start a new chat using either model.
 
 **2.3.1 · macOS · English / 中文**
